@@ -1,0 +1,13 @@
+# C Compilation Artifacts
+bin/
+
+# Python Virtual Environment & Cache
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Generated Data & Metrics
+metrics
+data/*.csv
+
