@@ -39,7 +39,7 @@ uint16_t calculate_crc16(const uint8_t *data, size_t length) {
     return ~crc;
 }
 
-// CRC-32: x^32 + x^26 + ... + 1 (Hex: 0xEDB88320 reversed)
+// CRC-32: x^32 + x^26 + x^23 + x^22 + x^16 + x^12 + x^11 + x^10 + x^8 + x^7 + x^5 + x^4 + x^2 + x + 1 (Hex: 0xEDB88320 reversed)
 uint32_t calculate_crc32(const uint8_t *data, size_t length) {
     uint32_t crc = CRC32_INIT;
     for (size_t i = 0; i < length; i++) {

@@ -33,13 +33,34 @@ void inject_odd_errors(uint8_t *data, size_t length) {
     }
 }
 
-// Corrupts a contiguous sequence of bytes
-void inject_burst_error(uint8_t *data, size_t length, size_t burst_length) {
-    if (length == 0 || burst_length == 0) return;
-    size_t start_byte = rand() % length;
+// Corrupts a burst of length burst_length_bits. First and last bits are flipped, intermediate are randomized.
+void inject_burst_error(uint8_t *data, size_t length, size_t burst_length_bits) {
+    if (length == 0) return;
     
-    for (size_t i = 0; i < burst_length && (start_byte + i) < length; i++) {
-        data[start_byte + i] ^= 0xFF; // Invert the entire byte
+    size_t total_bits = length * 8;
+
+    if (burst_length_bits == 0) {
+        burst_length_bits = (rand() % 63) + 2; // Random length between 2 and 64 bits
+    }
+
+    if (burst_length_bits < 2) return;
+
+    if (burst_length_bits > total_bits) {
+        burst_length_bits = total_bits;
+    }
+
+    size_t start_bit = rand() % (total_bits - burst_length_bits + 1);
+    size_t end_bit = start_bit + burst_length_bits - 1;
+
+    // Flip first and last bit
+    data[start_bit / 8] ^= (1 << (start_bit % 8));
+    data[end_bit / 8] ^= (1 << (end_bit % 8));
+
+    // Randomly flip intermediate bits
+    for (size_t i = start_bit + 1; i < end_bit; i++) {
+        if (rand() % 2) {
+            data[i / 8] ^= (1 << (i % 8));
+        }
     }
 }
 
@@ -58,7 +79,7 @@ void apply_error(uint8_t *data, size_t length, ErrorType type) {
             inject_odd_errors(data, length);
             break;
         case ERR_BURST:
-            inject_burst_error(data, length, 5); // Default burst length 5
+            inject_burst_error(data, length, 0); // 0 means use random burst length
             break;
         default:
             break;
