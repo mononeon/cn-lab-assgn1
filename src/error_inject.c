@@ -64,6 +64,72 @@ void inject_burst_error(uint8_t *data, size_t length, size_t burst_length_bits) 
     }
 }
 
+// Swaps two 16-bit aligned blocks. This is known to cause 16-bit Checksum to fail.
+// It also has a chance to fail CRC depending on the data.
+void inject_swap16_error(uint8_t *data, size_t length) {
+    if (length < 4) return;
+    
+    // Choose two distinct 16-bit aligned block indices
+    size_t num_blocks = length / 2;
+    if (num_blocks < 2) return;
+
+    size_t block1 = rand() % num_blocks;
+    size_t block2;
+    do {
+        block2 = rand() % num_blocks;
+    } while (block1 == block2);
+
+    size_t idx1 = block1 * 2;
+    size_t idx2 = block2 * 2;
+
+    uint8_t temp0 = data[idx1];
+    uint8_t temp1 = data[idx1 + 1];
+
+    data[idx1] = data[idx2];
+    data[idx1 + 1] = data[idx2 + 1];
+
+    data[idx2] = temp0;
+    data[idx2 + 1] = temp1;
+}
+
+void inject_fail_checksum16(uint8_t *data, size_t length) {
+    // Checksum-16 uses 1's complement addition. Swapping two 16-bit words perfectly defeats it.
+    inject_swap16_error(data, length);
+}
+
+void inject_fail_crc8(uint8_t *data, size_t length) {
+    if (length < 2) return;
+    size_t idx = rand() % (length - 1);
+    data[idx] ^= 0x01;
+    data[idx + 1] ^= 0xD5;
+}
+
+void inject_fail_crc10(uint8_t *data, size_t length) {
+    if (length < 3) return;
+    size_t idx = rand() % (length - 2);
+    data[idx] ^= 0x01;
+    data[idx + 1] ^= 0x8C;
+    data[idx + 2] ^= 0xC0;
+}
+
+void inject_fail_crc16(uint8_t *data, size_t length) {
+    if (length < 3) return;
+    size_t idx = rand() % (length - 2);
+    data[idx] ^= 0x01;
+    data[idx + 1] ^= 0x80;
+    data[idx + 2] ^= 0x05;
+}
+
+void inject_fail_crc32(uint8_t *data, size_t length) {
+    if (length < 5) return;
+    size_t idx = rand() % (length - 4);
+    data[idx] ^= 0x80;
+    data[idx + 1] ^= 0x20;
+    data[idx + 2] ^= 0x83;
+    data[idx + 3] ^= 0xB8;
+    data[idx + 4] ^= 0xED;
+}
+
 // Unified wrapper to inject a specific error type into any data buffer
 void apply_error(uint8_t *data, size_t length, ErrorType type) {
     if (type == ERR_NONE) return;
@@ -80,6 +146,24 @@ void apply_error(uint8_t *data, size_t length, ErrorType type) {
             break;
         case ERR_BURST:
             inject_burst_error(data, length, 0); // 0 means use random burst length
+            break;
+        case ERR_SWAP16:
+            inject_swap16_error(data, length);
+            break;
+        case ERR_FAIL_CHECKSUM16:
+            inject_fail_checksum16(data, length);
+            break;
+        case ERR_FAIL_CRC8:
+            inject_fail_crc8(data, length);
+            break;
+        case ERR_FAIL_CRC10:
+            inject_fail_crc10(data, length);
+            break;
+        case ERR_FAIL_CRC16:
+            inject_fail_crc16(data, length);
+            break;
+        case ERR_FAIL_CRC32:
+            inject_fail_crc32(data, length);
             break;
         default:
             break;

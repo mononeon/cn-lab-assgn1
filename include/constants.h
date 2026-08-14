@@ -22,6 +22,12 @@ typedef enum {
     ERR_ISOLATED,
     ERR_ODD,
     ERR_BURST,
+    ERR_SWAP16,
+    ERR_FAIL_CHECKSUM16,
+    ERR_FAIL_CRC8,
+    ERR_FAIL_CRC10,
+    ERR_FAIL_CRC16,
+    ERR_FAIL_CRC32,
     NUM_ERRORS
 } ErrorType;
 

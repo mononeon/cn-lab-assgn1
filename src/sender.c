@@ -33,6 +33,12 @@ ErrorType parse_error_type(const char* str) {
     if (strcmp(str, "ISOLATED") == 0) return ERR_ISOLATED;
     if (strcmp(str, "ODD") == 0) return ERR_ODD;
     if (strcmp(str, "BURST") == 0) return ERR_BURST;
+    if (strcmp(str, "SWAP16") == 0) return ERR_SWAP16;
+    if (strcmp(str, "FAIL_CHECKSUM16") == 0) return ERR_FAIL_CHECKSUM16;
+    if (strcmp(str, "FAIL_CRC8") == 0) return ERR_FAIL_CRC8;
+    if (strcmp(str, "FAIL_CRC10") == 0) return ERR_FAIL_CRC10;
+    if (strcmp(str, "FAIL_CRC16") == 0) return ERR_FAIL_CRC16;
+    if (strcmp(str, "FAIL_CRC32") == 0) return ERR_FAIL_CRC32;
     return ERR_UNKNOWN;
 }
 
@@ -56,7 +62,8 @@ void print_help(const char *prog) {
     printf("  -s <scheme>     Error detection scheme (Default: CHECKSUM16)\n");
     printf("                  Supported: CHECKSUM16, CRC8, CRC10, CRC16, CRC32\n");
     printf("  -e <error>      Error injection type (Default: NONE)\n");
-    printf("                  Supported: NONE, SINGLE, ISOLATED, ODD, BURST\n");
+    printf("                  Supported: NONE, SINGLE, ISOLATED, ODD, BURST, SWAP16,\n");
+    printf("                             FAIL_CHECKSUM16, FAIL_CRC8, FAIL_CRC10, FAIL_CRC16, FAIL_CRC32\n");
     printf("  -h              Show this help page\n");
 }
 

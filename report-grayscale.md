@@ -248,6 +248,12 @@ The error injection module (`error_inject.c`) provides four error patterns. Each
 | `inject_two_isolated_errors()` | `ISOLATED` | Picks 2 different random bytes, flips 1 random bit in each |
 | `inject_odd_errors()` | `ODD` | Flips 3 random bits (at random byte and bit positions) |
 | `inject_burst_error()` | `BURST` | Starting at a random byte, flips first and last bits of a random 2–64 bit range, randomly flipping intermediate bits |
+| `inject_swap16_error()` | `SWAP16` | Swaps two distinct 16-bit aligned blocks. Used to test basic collisions. |
+| `inject_fail_checksum16()` | `FAIL_CHECKSUM16` | Swaps two distinct 16-bit aligned blocks (same as `SWAP16`), perfectly defeating 1's complement addition. |
+| `inject_fail_crc8()` | `FAIL_CRC8` | XORs consecutive bytes with `[0x01, 0xD5]` to inject a multiple of the CRC-8 polynomial, defeating CRC-8. |
+| `inject_fail_crc10()` | `FAIL_CRC10` | XORs consecutive bytes with `[0x01, 0x8C, 0xC0]`, completely defeating CRC-10. |
+| `inject_fail_crc16()` | `FAIL_CRC16` | XORs consecutive bytes with `[0x01, 0x80, 0x05]`, completely defeating CRC-16. |
+| `inject_fail_crc32()` | `FAIL_CRC32` | XORs consecutive bytes with `[0x80, 0x20, 0x83, 0xB8, 0xED]`, completely defeating CRC-32. |
 
 A unified `apply_error()` function dispatches to the appropriate injector based on the `ErrorType` enum:
 
@@ -259,6 +265,12 @@ void apply_error(uint8_t *data, size_t length, ErrorType type) {
         case ERR_ISOLATED: inject_two_isolated_errors(data, length); break;
         case ERR_ODD:      inject_odd_errors(data, length);          break;
         case ERR_BURST:    inject_burst_error(data, length, 0);      break; // 0 = random length
+        case ERR_SWAP16:   inject_swap16_error(data, length);        break;
+        case ERR_FAIL_CHECKSUM16: inject_fail_checksum16(data, length); break;
+        case ERR_FAIL_CRC8:       inject_fail_crc8(data, length);       break;
+        case ERR_FAIL_CRC10:      inject_fail_crc10(data, length);      break;
+        case ERR_FAIL_CRC16:      inject_fail_crc16(data, length);      break;
+        case ERR_FAIL_CRC32:      inject_fail_crc32(data, length);      break;
         default: break;
     }
 }

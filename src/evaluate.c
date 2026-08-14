@@ -28,6 +28,12 @@ const char* error_name(ErrorType e) {
         case ERR_ISOLATED: return "ISOLATED";
         case ERR_ODD: return "ODD";
         case ERR_BURST: return "BURST";
+        case ERR_SWAP16: return "SWAP16";
+        case ERR_FAIL_CHECKSUM16: return "FAIL_CSUM16";
+        case ERR_FAIL_CRC8: return "FAIL_CRC8";
+        case ERR_FAIL_CRC10: return "FAIL_CRC10";
+        case ERR_FAIL_CRC16: return "FAIL_CRC16";
+        case ERR_FAIL_CRC32: return "FAIL_CRC32";
         default: return "UNKNOWN";
     }
 }
@@ -117,10 +123,13 @@ int main(int argc, char *argv[]) {
     printf("|--------------|------------|---------------|-----------------|----------------|\n");
 
     ErrorScheme schemes[] = { SCHEME_CHECKSUM16, SCHEME_CRC8, SCHEME_CRC10, SCHEME_CRC16, SCHEME_CRC32 };
-    ErrorType errors[] = { ERR_NONE, ERR_SINGLE, ERR_ISOLATED, ERR_ODD, ERR_BURST }; 
+    ErrorType errors[] = { 
+        ERR_NONE, ERR_SINGLE, ERR_ISOLATED, ERR_ODD, ERR_BURST, ERR_SWAP16,
+        ERR_FAIL_CHECKSUM16, ERR_FAIL_CRC8, ERR_FAIL_CRC10, ERR_FAIL_CRC16, ERR_FAIL_CRC32 
+    }; 
 
     for (int s = 0; s < 5; s++) {
-        for (int e = 0; e < 5; e++) {
+        for (int e = 0; e < 11; e++) {
             evaluate_scheme(schemes[s], errors[e], num_iterations);
         }
     }
