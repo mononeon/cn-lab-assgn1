@@ -93,36 +93,62 @@ void inject_swap16_error(uint8_t *data, size_t length) {
 }
 
 void inject_fail_checksum16(uint8_t *data, size_t length) {
+    if (length < 8) return;
+    
     // Checksum-16 uses 1's complement addition. Swapping two 16-bit words perfectly defeats it.
-    inject_swap16_error(data, length);
+    // We must restrict the swap to the data portion (first length - 4 bytes)
+    size_t num_blocks = (length - 4) / 2;
+    if (num_blocks < 2) return;
+
+    size_t block1 = rand() % num_blocks;
+    size_t block2;
+    do {
+        block2 = rand() % num_blocks;
+    } while (block1 == block2);
+
+    size_t idx1 = block1 * 2;
+    size_t idx2 = block2 * 2;
+
+    uint8_t temp0 = data[idx1];
+    uint8_t temp1 = data[idx1 + 1];
+
+    data[idx1] = data[idx2];
+    data[idx1 + 1] = data[idx2 + 1];
+
+    data[idx2] = temp0;
+    data[idx2 + 1] = temp1;
 }
 
 void inject_fail_crc8(uint8_t *data, size_t length) {
-    if (length < 2) return;
-    size_t idx = rand() % (length - 1);
+    if (length < 6) return;
+    // Restrict injection to the first length-4 bytes to avoid FCS corruption
+    size_t idx = rand() % (length - 4 - 1);
     data[idx] ^= 0x01;
     data[idx + 1] ^= 0xD5;
 }
 
 void inject_fail_crc10(uint8_t *data, size_t length) {
-    if (length < 3) return;
-    size_t idx = rand() % (length - 2);
+    if (length < 7) return;
+    // Restrict injection to the first length-4 bytes
+    size_t idx = rand() % (length - 4 - 2);
     data[idx] ^= 0x01;
     data[idx + 1] ^= 0x8C;
     data[idx + 2] ^= 0xC0;
 }
 
 void inject_fail_crc16(uint8_t *data, size_t length) {
-    if (length < 3) return;
-    size_t idx = rand() % (length - 2);
+    if (length < 7) return;
+    // Restrict injection to the first length-4 bytes
+    size_t idx = rand() % (length - 4 - 2);
     data[idx] ^= 0x01;
     data[idx + 1] ^= 0x80;
     data[idx + 2] ^= 0x05;
 }
 
 void inject_fail_crc32(uint8_t *data, size_t length) {
-    if (length < 5) return;
-    size_t idx = rand() % (length - 4);
+    if (length < 9) return;
+    // Restrict injection to the first length-4 bytes
+    size_t idx = rand() % (length - 4 - 4);
     data[idx] ^= 0x80;
     data[idx + 1] ^= 0x20;
     data[idx + 2] ^= 0x83;
